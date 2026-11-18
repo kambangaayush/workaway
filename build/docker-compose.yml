@@ -1,0 +1,41 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: workaway-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --save "" --appendonly no
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - workaway-net
+    restart: unless-stopped
+
+  workaway:
+    build:
+      context: ..
+      dockerfile: build/Dockerfile
+    container_name: workaway-gateway
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    environment:
+      REDIS_ADDRESS: "redis:6379"
+      PRIMARY_API_KEY: "${PRIMARY_API_KEY:-mock-primary-key}"
+      FALLBACK_API_KEY: "${FALLBACK_API_KEY:-mock-fallback-key}"
+      GATEWAY_CLIENT_KEY: "${GATEWAY_CLIENT_KEY:-dev-workaway-key-123}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - workaway-net
+    restart: unless-stopped
+
+networks:
+  workaway-net:
+    driver: bridge

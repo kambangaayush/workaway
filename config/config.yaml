@@ -1,0 +1,46 @@
+server:
+  port: ":8080"
+  read_timeout_sec: 30
+  write_timeout_sec: 120
+
+redis:
+  address: "localhost:6379"
+  password: ""
+  db: 0
+  cache_ttl_seconds: 3600
+
+ratelimit:
+  requests_per_minute: 1000
+  tokens_per_minute: 100000
+  burst_tokens: 50000
+
+circuit_breaker:
+  failure_threshold: 3       # Trip to OPEN after 3 consecutive 5xx/timeout errors
+  recovery_timeout_sec: 30   # Wait 30s in OPEN before testing HALF-OPEN
+  half_open_max_requests: 2  # Successes needed in HALF-OPEN to close circuit
+
+# Inactive: Local Mock Upstream (for load testing & chaos failover benchmarks)
+# providers:
+#   primary:
+#     name: "primary-openai"
+#     base_url: "http://localhost:9090/primary/v1/chat/completions"
+#     default_model: "gpt-4o-mini"
+#     timeout_sec: 15
+#   fallback:
+#     name: "fallback-llama"
+#     base_url: "http://localhost:9090/fallback/v1/chat/completions"
+#     default_model: "llama-3.1-8b"
+#     timeout_sec: 20
+
+# Hybrid Cloud + Local Production Config (uncomment after benchmarking)
+providers:
+  primary:
+    name: "groq-cloud"
+    base_url: "https://api.groq.com/openai/v1/chat/completions"
+    default_model: "openai/gpt-oss-20b"
+    timeout_sec: 15
+  fallback:
+    name: "ollama-llama"
+    base_url: "http://host.docker.internal:11434/v1/chat/completions"
+    default_model: "llama3.2:1b"
+    timeout_sec: 30

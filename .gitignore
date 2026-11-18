@@ -1,0 +1,40 @@
+# Compiled Go binaries
+workaway
+workaway.exe
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go test binaries and coverage reports
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Local Go workspace and vendor folders
+go.work
+go.work.sum
+/vendor/
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs and build artifacts
+*.log
+bin/
+dist/
+tmp/
+
+# IDE and Windows / OneDrive metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+desktop.ini
+.DS_Store
